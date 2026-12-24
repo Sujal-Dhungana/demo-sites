@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Momo House (demo)</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#8f1d14;color:#2b1008}
+main{max-width:860px;margin:auto;padding:24px 16px;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+h1{grid-column:1/-1;color:#ffd23f;font:800 clamp(2.4rem,9vw,4.5rem)/1 Georgia,serif;margin:0}
+h1 small{display:block;font:400 1rem system-ui;color:#fff}
+section{background:#fff6e5;border-radius:6px;padding:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px dashed #c9a27a}
+button{border:0;border-radius:4px;background:#8f1d14;color:#fff;font:600 1rem system-ui;padding:8px 14px;cursor:pointer}
+.qty button{padding:2px 11px;margin:0 6px}
+</style></head><body><main>
+<h1>Momo House<small>A demo ordering page. No real orders are placed.</small></h1>
+<section><h2>Menu</h2><div id="menu"></div></section>
+<section><h2>Your order</h2><div id="cart"></div><h3 id="total"></h3><button id="order">Place order</button><p id="msg" role="status"></p></section>
+</main><script>
+const items=[["Steam momo",150],["Fried momo",180],["C-momo",220],["Jhol momo",200],["Veg chowmein",130],["Milk tea",40]],qty={};
+const $=id=>document.getElementById(id);
+$("menu").innerHTML=items.map(([n,p],i)=>`<div class="row"><span>${n}<br><b>Rs ${p}</b></span><button data-add="${i}">Add</button></div>`).join("");
+function draw(){
+  const picked=items.map((it,i)=>[it,i]).filter(([,i])=>qty[i]);
+  $("cart").innerHTML=picked.map(([[n,p],i])=>`<div class="row"><span>${n}</span><span class="qty"><button data-sub="${i}" aria-label="One less ${n}">−</button>${qty[i]}<button data-add="${i}" aria-label="One more ${n}">+</button></span><b>Rs ${p*qty[i]}</b></div>`).join("")||"<p>Nothing yet. Add something from the menu.</p>";
+  $("total").textContent="Total: Rs "+picked.reduce((s,[[,p],i])=>s+p*qty[i],0);
+}
+document.addEventListener("click",e=>{
+  const {add,sub}=e.target.dataset;
+  if(add!==undefined){qty[add]=(qty[add]||0)+1;$("msg").textContent="";draw()}
+  if(sub!==undefined){qty[sub]--;draw()}
+});
+$("order").onclick=()=>{
+  if(!Object.values(qty).some(Boolean)){$("msg").textContent="Add something first.";return}
+  for(const k in qty)delete qty[k];draw();$("msg").textContent="Order placed (demo only).";
+};
+draw();
+</script></body></html>

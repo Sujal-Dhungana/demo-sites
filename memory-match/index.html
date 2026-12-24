@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memory Match (demo)</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui,sans-serif;background:#2d1b69;color:#fff;text-align:center}
+main{width:min(440px,92vw)}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.c{aspect-ratio:1;border:0;border-radius:14px;background:#7c5cff;font-size:clamp(1.8rem,9vw,2.8rem);cursor:pointer;color:transparent;transition:transform .2s,background .2s}
+.c.up{background:#fff;color:#000;transform:rotateY(180deg) scaleX(-1)}
+.c.done{background:#7cf0bd}
+#new{font:600 1rem system-ui;padding:12px 24px;border:0;border-radius:30px;background:#ffcf4a;cursor:pointer}
+</style></head><body><main>
+<h1>Memory Match</h1>
+<p id="info" role="status"></p>
+<div id="grid"></div>
+<button id="new">New game</button>
+</main><script>
+const grid=document.getElementById("grid"),info=document.getElementById("info");
+let open=[],moves=0,found=0,best=0,timer;
+try{best=+localStorage.getItem("memoryBest")||0}catch(e){}
+const status=t=>info.textContent=t||`Moves: ${moves} · Best: ${best||"none yet"}`;
+function start(){
+  clearTimeout(timer);open=[];moves=0;found=0;grid.textContent="";
+  const icons=["🚀","🌙","🍉","🎲","🐤","🌻","🎧","⚽"],deck=[...icons,...icons];
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  deck.forEach((icon,i)=>{
+    const b=document.createElement("button");b.className="c";b.textContent=icon;b.setAttribute("aria-label","Card "+(i+1));
+    b.onclick=()=>flip(b);grid.append(b);
+  });
+  status();
+}
+function flip(b){
+  if(open.length===2||b.classList.contains("up"))return;
+  b.classList.add("up");b.setAttribute("aria-label",b.textContent);open.push(b);
+  if(open.length<2)return;
+  moves++;
+  const [x,y]=open;
+  if(x.textContent===y.textContent){
+    x.classList.add("done");y.classList.add("done");open=[];
+    if(++found===8){
+      if(!best||moves<best){best=moves;try{localStorage.setItem("memoryBest",best)}catch(e){}}
+      status(`You won in ${moves} moves. Best: ${best}`);return;
+    }
+  }else timer=setTimeout(()=>{open.forEach(c=>{c.classList.remove("up");c.setAttribute("aria-label","Hidden card")});open=[]},800);
+  status();
+}
+document.getElementById("new").onclick=start;
+start();
+</script></body></html>

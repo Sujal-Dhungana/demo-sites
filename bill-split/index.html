@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bill Split (demo)</title>
+<style>body{margin:0;background:#ffd84d;font:18px system-ui;color:#111}main{max-width:380px;margin:auto;padding:24px 16px}label{display:block;margin:14px 0 4px;font-weight:600}input{box-sizing:border-box;width:100%;font:inherit;padding:12px;border:3px solid #111}output{display:block;margin-top:20px;background:#111;color:#ffd84d;padding:20px;font-size:1.3rem;white-space:pre-line}</style></head><body><main>
+<h1>Bill Split</h1><label for="bill">Bill (Rs)</label><input id="bill" type="number" min="0" value="1200"><label for="tip">Tip (%)</label><input id="tip" type="number" min="0" value="10"><label for="people">People</label><input id="people" type="number" min="1" value="4"><output id="out"></output></main><script>
+const $=id=>document.getElementById(id);
+function calc(){const bill=Math.max(0,+$("bill").value),tip=bill*Math.max(0,+$("tip").value)/100,n=Math.max(1,Math.floor(+$("people").value));$("out").textContent=`Each pays Rs ${((bill+tip)/n).toFixed(2)}\nTotal with tip Rs ${(bill+tip).toFixed(2)}`}
+document.addEventListener("input",calc);calc();
+</script></body></html>

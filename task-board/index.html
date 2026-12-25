@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Task Board (demo)</title>
+<style>body{margin:0;background:#f2f2f2;font:16px system-ui;color:#161616}main{max-width:900px;margin:auto;padding:20px}input{font:inherit;padding:10px;width:min(100%,320px)}button{font:inherit;cursor:pointer;padding:8px 12px}#board{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:18px}section{background:#fff;border-top:6px solid #e4572e;padding:12px}article{border:1px solid #ccc;padding:10px;margin:8px 0;overflow-wrap:anywhere}article div{margin-top:8px;display:flex;gap:6px}</style></head><body><main>
+<h1>Task Board</h1><form id="f"><input id="t" maxlength="80" placeholder="New task" aria-label="New task" required> <button>Add</button></form><div id="board"></div></main><script>
+const cols=["To do","Doing","Done"],board=document.getElementById("board");let tasks=[];
+try{tasks=JSON.parse(localStorage.getItem("board"))||[]}catch(e){}
+function draw(){board.textContent="";cols.forEach((name,c)=>{const s=document.createElement("section");s.innerHTML="<h2>"+name+"</h2>";
+tasks.forEach((x,i)=>{if(x.c!==c)return;const a=document.createElement("article"),p=document.createElement("span"),d=document.createElement("div");p.textContent=x.t;
+const btn=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=()=>{fn();draw()};d.append(b)};
+if(c>0)btn("Back",()=>x.c--);if(c<2)btn("Next",()=>x.c++);btn("Delete",()=>tasks.splice(i,1));a.append(p,d);s.append(a)});board.append(s)});
+try{localStorage.setItem("board",JSON.stringify(tasks))}catch(e){}}
+document.getElementById("f").onsubmit=e=>{e.preventDefault();const i=document.getElementById("t");if(!i.value.trim())return;tasks.push({t:i.value.trim(),c:0});i.value="";draw()};draw();
+</script></body></html>

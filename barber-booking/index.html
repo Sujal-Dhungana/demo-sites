@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fresh Cut Booking (demo)</title>
+<style>body{margin:0;background:#101010;color:#eee;font:17px Georgia,serif}main{max-width:460px;margin:auto;padding:28px 16px}h1{color:#e0b36a;font-size:2.6rem;margin:0}label{display:block;margin:16px 0 4px}select,input{box-sizing:border-box;width:100%;font:inherit;padding:11px;background:#1d1d1d;color:inherit;border:1px solid #555}#slots{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button{font:inherit;padding:10px 14px;background:none;color:inherit;border:1px solid #e0b36a;cursor:pointer}button[aria-pressed=true],#book{background:#e0b36a;color:#111}button:disabled{opacity:.3;text-decoration:line-through}</style></head><body><main>
+<h1>Fresh Cut</h1><p>A demo barber booking page. No real appointments are made.</p>
+<label for="service">Service</label><select id="service"><option>Haircut, Rs 250</option><option>Beard trim, Rs 150</option><option>Haircut and beard, Rs 350</option></select>
+<label for="date">Date</label><input id="date" type="date"><div id="slots"></div><label for="who">Your name</label><input id="who" maxlength="60"><p><button id="book">Book</button></p><p id="msg" role="status"></p></main><script>
+const $=id=>document.getElementById(id),times=["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00"];let pick="",taken=[];
+try{taken=JSON.parse(localStorage.getItem("freshcut"))||[]}catch(e){}
+const now=new Date(),today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);$("date").min=today;$("date").value=today;
+function draw(){$("slots").textContent="";times.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.disabled=taken.includes($("date").value+" "+t);b.setAttribute("aria-pressed",t===pick);b.onclick=()=>{pick=t;draw()};$("slots").append(b)})}
+$("date").onchange=()=>{pick="";draw()};
+$("book").onclick=()=>{const d=$("date").value,n=$("who").value.trim();if(!d||d<today||!pick||!n){$("msg").textContent="Choose a date and time, and enter your name.";return}
+taken.push(d+" "+pick);try{localStorage.setItem("freshcut",JSON.stringify(taken))}catch(e){}$("msg").textContent=`Booked (demo): ${n}, ${d} at ${pick}.`;pick="";draw()};draw();
+</script></body></html>
